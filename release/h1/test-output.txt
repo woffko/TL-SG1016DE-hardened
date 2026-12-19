@@ -1,0 +1,64 @@
+
+== boot: the hardened image starts exactly like the vendor image
+  lowest stack pointer during start-up 0xbf01f420, 5344 bytes above the code in RAM
+
+== same: a logged-in browser gets the same answers from both images
+  112 pages and files requested, 79 served
+  vendor handlers whose result without parameters depends on uninitialised stack: /system_name_set.cgi
+  vendor handlers that stop the emulation without parameters (both images): /port_trunk_set.cgi
+  session after the account change: vendor 0, hardened 0
+  240 request pairs compared, 35 changed the settings
+  refused by both, by the hardened image with an answer (403): GET /system_name_set.cgi?sysName=%3Cscript%3Ealert(1)%3C%2Fscript%3E
+  lowest stack pointer: vendor 0xbf01f398, hardened 0xbf01f348 (80 bytes deeper), 5128 bytes left above the code
+
+== noauth: a client that is not logged in gets the same answers from both images
+  nobody logged in: 147 x 200, 1 x no answer
+  while an administrator is logged in: 147 x 200, 1 x no answer
+
+== upload: firmware upload, settings backup and restore
+  vendor -> hardened: lowest stack pointer at commit 0xbf01ed10, at the first log-in 0xbf01e9f0 (vendor -> vendor: 0xbf01ed10, 0xbf01ea60); 2736 bytes left
+  hardened -> vendor: lowest stack pointer at commit 0xbf01ecc0, at the first log-in 0xbf01ea60 (vendor -> vendor: 0xbf01ed10, 0xbf01ea60); 2848 bytes left
+  hardened -> hardened: lowest stack pointer at commit 0xbf01ecc0, at the first log-in 0xbf01e9f0 (vendor -> vendor: 0xbf01ed10, 0xbf01ea60); 2736 bytes left
+  between the commit and the first log-in the user name and password lie in the settings sector as plain text (vendor behaviour): True
+  802.1Q off before the restore: 802.1Q mode word after the restore with the stack left alone / filled with 00 / A5 / FF: vendor 00000000 00000000 a5a5a5a5 ffffffff, hardened 00000000 00000000 00000000 00000000
+  802.1Q on before the restore: 802.1Q mode word after the restore with the stack left alone / filled with 00 / A5 / FF: vendor 00000001 00000000 a5a5a5a5 ffffffff, hardened 00000001 00000001 00000001 00000001
+
+== security: what the changes are for (vendor behaviour shown for contrast)
+  UDP 29808 (Easy Smart utility): vendor handler runs 28362 instructions on the same packet
+  UDP 1040 (TDDP): vendor handler runs 1325 instructions on the same packet
+  Cookie of 300 bytes                  vendor: answers 200, 15162 bytes
+  Cookie of 100 bytes                  vendor: answers 200, 15162 bytes
+  multipart without boundary           vendor: emulation stops (Invalid memory read (UC_ERR_READ_UNMAPPED) at pc=0x0 (unmapp)
+  boundary of 200 bytes                vendor: answers 200, 15162 bytes
+  POST without Content-Type            vendor: emulation stops (Invalid memory read (UC_ERR_READ_UNMAPPED) at pc=0x0 (unmapp)
+  200 parameters                       vendor: answers 200, 15162 bytes
+  81 parameters                        vendor: answers 200, 15162 bytes
+  header name inside another header    vendor: answers 200, 15162 bytes
+  Content-Length with letters          vendor: waits for more data
+  bare LF line ends                    vendor: waits for more data
+  path of 200 bytes                    vendor: closes
+  bad percent escape                   vendor: closes
+  NUL in the request line              vendor: waits for more data
+  other method                         vendor: closes
+  GET with text after the empty line   vendor: answers 200, 15162 bytes
+  POST with more text than Content-Length says vendor: closes
+  upload that fits into one segment    vendor: closes
+  upload without log-in, vendor: 0 flash operations, committed: False
+  upload by a stranger during a session, vendor: committed: False
+  /Logout.htm from a stranger, vendor: session ended: True
+  session address without the cookie, vendor: page data False, name changed False, password changed False
+  upload from the session address without the cookie, vendor: committed: True
+  failed log-in while a session exists, vendor: another address: session cookie sent; the session address: session cookie sent
+  vendor: 30 of 30 wrong passwords in a row answered normally (no limit)
+  device description set while old bytes with '%3C' lie behind the request, vendor: refused (the filter reads past the request)
+  the same request with unmapped memory right behind it, vendor: reads past the request (Invalid memory read (UC_ERR_READ_UNMAPPED) at pc)
+  VLAN name '+alert(1)+', vendor: stored, the page script then reads names:['Default',''+alert(1)+'']
+  device description abc%5C, vendor: the page script then reads descriStr:["abc\"]
+  device description a%0Ab, vendor: the page script then reads descriStr:["a<line break>b"]
+
+== fuzz: 4000 broken requests against the hardened image
+  863 answered (87 refusals, 631 log-in pages), 2052 closed without answer, 1085 left waiting for more data; 961 reached the vendor parser
+  lowest stack pointer 0xbf01f6a0 (5984 bytes above the code in RAM)
+
+455 checks passed, 0 failed
+image sha256 f0b826ef712195ccb1929ba84ab16fe3455751b98e1155acd7d78d51a76cd132

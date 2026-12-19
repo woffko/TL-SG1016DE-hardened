@@ -1,0 +1,14 @@
+# Everything is local unless it is listed here: the working tree also holds
+# the vendor firmware, decompiler output of it and build output, none of
+# which belongs in the repository. The built image is a release asset.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/docs/
+!/src/
+!/tools/
+!/tests/
+!/release/
+__pycache__/
+*.pyc

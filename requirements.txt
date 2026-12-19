@@ -1,0 +1,4 @@
+# For tests/ (the emulator) and tools/disrange.py. The build itself needs
+# only Python 3 and clang with the MIPS target.
+unicorn==2.1.4
+capstone==5.0.9

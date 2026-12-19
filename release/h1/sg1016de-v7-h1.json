@@ -1,0 +1,209 @@
+{
+ "revision": "h1",
+ "base": "TL-SG1016DE(UN) 7.0 1.0.1 Build 20240628 Rel.34903",
+ "vendor_sha256": "8510ca8e089dbf1418e4a8c52e0cd38da40da1ae0180a829f175d10b04281091",
+ "sha256": "f0b826ef712195ccb1929ba84ab16fe3455751b98e1155acd7d78d51a76cd132",
+ "size": 1013324,
+ "new_code": {
+  "addr": 3217926240,
+  "offset": 862304,
+  "size": 9852,
+  "sections": [
+   {
+    "name": ".text",
+    "addr": 3217926240,
+    "size": 9040
+   },
+   {
+    "name": ".rodata",
+    "addr": 3217935280,
+    "size": 379
+   },
+   {
+    "name": ".rodata.str1.1",
+    "addr": 3217935660,
+    "size": 432
+   }
+  ]
+ },
+ "symbols": {
+  "memcpy": 3217926240,
+  "memset": 3217926284,
+  "hp_cookie_login": 3217926320,
+  "hp_cookie_stranger": 3217927772,
+  "hp_parse": 3217927828,
+  "hp_dispatch": 3217930020,
+  "hp_xss_scan": 3217933540,
+  "hp_login": 3217934060,
+  "hp_vlan_mode_save": 3217934376,
+  "hp_vlan_mode_apply": 3217934444,
+  "hs_marker": 3217935280,
+  "hs_cookie_fmt": 3217935337,
+  "hs_conn_headers": 3217935378,
+  "hs_fw_fmt": 3217935490
+ },
+ "vendor_functions": {
+  "V_HTTP_PARSE": 3204564244,
+  "V_DISPATCH": 3217273732,
+  "V_LOGIN": 3217290208,
+  "V_LOGIN_PAGE": 3217284992,
+  "V_RESP_BEGIN": 3217272248,
+  "V_RESP_STATUS": 3204563440,
+  "V_RESP_HEADER": 3204563220,
+  "V_RESP_WRITE": 3204562808,
+  "V_RESP_END": 3217272336,
+  "V_RESP_PRINTF": 3204563120,
+  "V_VLAN_MODE_GET": 3217376144,
+  "V_VLAN_MODE_SET": 3217376176,
+  "V_CONSOLE_PRINTF": 3217102468
+ },
+ "changes": [
+  {
+   "addr": 3217926240,
+   "offset": 862304,
+   "size": 9852,
+   "sha256": "f32b8ae22c7af425e25ddd7a76760ba09b38dfe828138a4fa55769d25a57f2c9",
+   "what": "added code and constants (src/harden.c)"
+  },
+  {
+   "addr": 3204566092,
+   "offset": 28668,
+   "old": "0fc07145",
+   "new": "0ff36ba5",
+   "what": "receive: call the request check, which calls the parser"
+  },
+  {
+   "addr": 3204566328,
+   "offset": 28904,
+   "old": "0fc07145",
+   "new": "0ff36ba5",
+   "what": "receive: call the request check, which calls the parser"
+  },
+  {
+   "addr": 3204566420,
+   "offset": 28996,
+   "old": "0fc07145",
+   "new": "0ff36ba5",
+   "what": "receive: call the request check, which calls the parser"
+  },
+  {
+   "addr": 3217279288,
+   "offset": 215352,
+   "old": "0ff0ece1",
+   "new": "0ff36dc9",
+   "what": "gate: call the checks, which call the dispatcher"
+  },
+  {
+   "addr": 3217278728,
+   "offset": 214792,
+   "old": "0bf0fcf8",
+   "new": "0bf371bb",
+   "what": "dispatcher: /logon.cgi goes through the attempt counter"
+  },
+  {
+   "addr": 3217290676,
+   "offset": 226740,
+   "old": "0ff0fca4",
+   "new": "0ff36a2c",
+   "what": "log-in: new cookie generator"
+  },
+  {
+   "addr": 3217291228,
+   "offset": 227292,
+   "old": "0ff0fca4",
+   "new": "0ff36b97",
+   "what": "page without session: fixed cookie value"
+  },
+  {
+   "addr": 3217285120,
+   "offset": 221184,
+   "old": "24a58aac",
+   "new": "24a5cbe9",
+   "what": "log-in page: Set-Cookie format with HttpOnly and SameSite=Strict"
+  },
+  {
+   "addr": 3204563308,
+   "offset": 25884,
+   "old": "3c05bfcd",
+   "new": "3c05bfce",
+   "what": "response header: upper half of the new text"
+  },
+  {
+   "addr": 3204563312,
+   "offset": 25888,
+   "old": "24a57bcc",
+   "new": "24a5cc12",
+   "what": "response header: lower half of the new text"
+  },
+  {
+   "addr": 3217289520,
+   "offset": 225584,
+   "old": "26258a84",
+   "new": "2625cc82",
+   "what": "System Info: firmware version followed by the revision"
+  },
+  {
+   "addr": 3217284592,
+   "offset": 220656,
+   "old": "0ff150e4",
+   "new": "0ff3720a",
+   "what": "settings restore: remember the 802.1Q mode"
+  },
+  {
+   "addr": 3217284876,
+   "offset": 220940,
+   "old": "0ff150ec",
+   "new": "0ff3721b",
+   "what": "settings restore: apply the remembered mode"
+  },
+  {
+   "addr": 3217275308,
+   "offset": 211372,
+   "old": "0ff0eca0",
+   "new": "0ff37139",
+   "what": "device description: pattern filter that stays inside the request"
+  },
+  {
+   "addr": 3217275312,
+   "offset": 211376,
+   "old": "8e040088",
+   "new": "02002021",
+   "what": "device description: pass the request (move a0,s0) instead of its text (lw a0,0x88(s0))"
+  },
+  {
+   "addr": 3217329024,
+   "offset": 265088,
+   "old": "27bdfe98",
+   "new": "03e00008",
+   "what": "UDP 29808 (Easy Smart utility) handler: return"
+  },
+  {
+   "addr": 3217329028,
+   "offset": 265092,
+   "old": "afbf0164",
+   "new": "00000000",
+   "what": "UDP 29808 (Easy Smart utility) handler: delay slot"
+  },
+  {
+   "addr": 3217339496,
+   "offset": 275560,
+   "old": "27bdfe08",
+   "new": "03e00008",
+   "what": "UDP 1040 (TDDP) handler: return"
+  },
+  {
+   "addr": 3217339500,
+   "offset": 275564,
+   "old": "afbf01f4",
+   "new": "00000000",
+   "what": "UDP 1040 (TDDP) handler: delay slot"
+  },
+  {
+   "addr": 3217063936,
+   "offset": 0,
+   "old": "7d77497e",
+   "new": "1bf255c5",
+   "what": "header CRC-32"
+  }
+ ]
+}
